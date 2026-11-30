@@ -69,10 +69,12 @@ member_decl: TOK_IDENT type_specifier TOK_SEMICOLON {
 type_specifier: TOK_PRIM_TYPE {
 					$$.kind = (enum type_kind_t)$1; /*$1 is the lexer kind*/
 					$$.name = NULL;
+					$$.pointer_depth = 0;
 				}
 			  | TOK_IDENT {
 					$$.kind = TY_NAMED;
 					$$.name = $1;
+					$$.pointer_depth = 0;
 				}
 				/*pointer?*/
 			  |	type_specifier TOK_ASTERISK {
