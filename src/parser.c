@@ -67,17 +67,18 @@
 
 
 /* First part of user prologue.  */
-#line 5 "src/parser.y"
+#line 6 "src/parser.y"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include "types.h" /*type kinds and TypeRef*/
+#include "ast.h"
 int yylex(void);
 void yyerror(const char* s);
 extern char *yytext;
 extern int yylineno;
 
-#line 81 "src/parser.c"
+#line 82 "src/parser.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -515,8 +516,8 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    45,    45,    49,    50,    54,    58,    59,    64,    69,
-      73,    78
+       0,    49,    49,    53,    54,    58,    67,    73,    82,    88,
+      93,    99
 };
 #endif
 
@@ -1353,48 +1354,77 @@ yyreduce:
   switch (yyn)
     {
   case 5: /* struct_defn: "'%struc'" "'identifier'" "'{'" member_list "'}'" "';'"  */
-#line 54 "src/parser.y"
+#line 58 "src/parser.y"
                                                                                   {
+			    (yyval.node) = ast_struct_decl((yyvsp[-4].str));
+                (yyval.node)->children = (yyvsp[-2].node)->children;
+                (yyval.node)->child_count = (yyvsp[-2].node)->child_count;
+				(yyval.node)->child_capacity = (yyvsp[-2].node)->child_capacity;
+				free((yyvsp[-2].node)); /*now useless, so we can free*/
+            }
+#line 1366 "src/parser.c"
+    break;
+
+  case 6: /* member_list: %empty  */
+#line 67 "src/parser.y"
+                    {
+				(yyval.node) = calloc(1, sizeof(struct ast_node_t));
+				(yyval.node)->children = NULL;
+				(yyval.node)->child_count = 0;
+				(yyval.node)->child_capacity = 0;
 			}
-#line 1360 "src/parser.c"
+#line 1377 "src/parser.c"
+    break;
+
+  case 7: /* member_list: member_list member_decl  */
+#line 73 "src/parser.y"
+                                             {
+				/*$1 is the only list node and $2 is the new member*/
+				add_child((yyvsp[-1].node), (yyvsp[0].node));
+				(yyval.node) = (yyvsp[-1].node); /*pass it up*/
+			}
+#line 1387 "src/parser.c"
     break;
 
   case 8: /* member_decl: "'identifier'" type_specifier "';'"  */
-#line 64 "src/parser.y"
+#line 82 "src/parser.y"
                                                     {
+				(yyval.node) = ast_member_decl((yyvsp[-2].str), (yyvsp[-1].type));
 			}
-#line 1367 "src/parser.c"
+#line 1395 "src/parser.c"
     break;
 
   case 9: /* type_specifier: "'primitive type'"  */
-#line 69 "src/parser.y"
+#line 88 "src/parser.y"
                               {
 					(yyval.type).kind = (enum type_kind_t)(yyvsp[0].kind); /*$1 is the lexer kind*/
 					(yyval.type).name = NULL;
+					(yyval.type).pointer_depth = 0;
 				}
-#line 1376 "src/parser.c"
+#line 1405 "src/parser.c"
     break;
 
   case 10: /* type_specifier: "'identifier'"  */
-#line 73 "src/parser.y"
+#line 93 "src/parser.y"
                                       {
 					(yyval.type).kind = TY_NAMED;
 					(yyval.type).name = (yyvsp[0].str);
+					(yyval.type).pointer_depth = 0;
 				}
-#line 1385 "src/parser.c"
+#line 1415 "src/parser.c"
     break;
 
   case 11: /* type_specifier: type_specifier "'*'"  */
-#line 78 "src/parser.y"
+#line 99 "src/parser.y"
                                                             {
 					(yyval.type) = (yyvsp[-1].type);
 					++(yyval.type).pointer_depth;/*increase my number of pointers*/
 				}
-#line 1394 "src/parser.c"
+#line 1424 "src/parser.c"
     break;
 
 
-#line 1398 "src/parser.c"
+#line 1428 "src/parser.c"
 
       default: break;
     }
@@ -1618,7 +1648,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 84 "src/parser.y"
+#line 105 "src/parser.y"
 
 
 void yyerror(const char *str)

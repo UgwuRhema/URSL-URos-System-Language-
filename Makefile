@@ -9,13 +9,15 @@ LEX_OUT := src/lexer.c
 PAR := src/parser.y
 PAR_OUT := src/parser.c
 
+AST := src/ast.c
+
 OUT := ./urslc
 
 # for now!
 all:
-	$(MAKE) flex
-	$(MAKE) bison
-	$(C) $(CFLAGS) -o $(OUT) $(LEX_OUT) $(PAR_OUT) -lfl
+	$(MAKE) -C . flex
+	$(MAKE) -C . bison
+	$(C) $(CFLAGS) -o $(OUT) $(LEX_OUT) $(PAR_OUT) $(AST) -lfl
 
 flex: $(LEX)
 	$(FLX) -o $(LEX_OUT) $(LEX)

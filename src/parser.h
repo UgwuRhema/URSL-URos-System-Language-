@@ -48,8 +48,9 @@ extern int yydebug;
 #line 1 "src/parser.y"
 
 #include "types.h" /*parser.h needs TypeRef*/
+#include "ast.h"
 
-#line 53 "src/parser.h"
+#line 54 "src/parser.h"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -81,14 +82,15 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 18 "src/parser.y"
+#line 20 "src/parser.y"
 
     char *str;    /* TOK_IDENT text */
     double num;      /* TOK_NUM value */
     int kind;     /* TOK_PRIM_TYPE kind */
     struct type_ref_t type; /* type_specifier result */
+    struct ast_node_t *node; /*for non-terminals*/
 
-#line 92 "src/parser.h"
+#line 94 "src/parser.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

@@ -1,11 +1,13 @@
 %code requires {
 #include "types.h" /*parser.h needs TypeRef*/
+#include "ast.h"
 }
 
 %{
 #include <stdio.h>
 #include <stdlib.h>
 #include "types.h" /*type kinds and TypeRef*/
+#include "ast.h"
 int yylex(void);
 void yyerror(const char* s);
 extern char *yytext;
@@ -20,6 +22,7 @@ extern int yylineno;
     double num;      /* TOK_NUM value */
     int kind;     /* TOK_PRIM_TYPE kind */
     struct type_ref_t type; /* type_specifier result */
+    struct ast_node_t *node; /*for non-terminals*/
 }
 
 %token TOK_STRUCT "'%struc'"
@@ -39,6 +42,7 @@ extern int yylineno;
 
 /*type_specifier carries a TypeRef*/
 %type <type> type_specifier
+%type <node> member_list member_decl struct_defn
 
 %%
 
@@ -52,16 +56,31 @@ top_level_list: %empty
 
 /*struct defn nonterminal*/
 struct_defn: TOK_STRUCT TOK_IDENT TOK_LBRACE member_list TOK_RBRACE TOK_SEMICOLON {
-			}
+			    $$ = ast_struct_decl($2);
+                $$->children = $4->children;
+                $$->child_count = $4->child_count;
+				$$->child_capacity = $4->child_capacity;
+				free($4); /*now useless, so we can free*/
+            }
 			;
 
-member_list: %empty
-		   | member_list member_decl
+member_list: %empty {
+				$$ = calloc(1, sizeof(struct ast_node_t));
+				$$->children = NULL;
+				$$->child_count = 0;
+				$$->child_capacity = 0;
+			}
+		   | member_list member_decl {
+				/*$1 is the only list node and $2 is the new member*/
+				add_child($1, $2);
+				$$ = $1; /*pass it up*/
+			}
 		   ;
 
 /*TODO: build AST instead of freeing*/
 /*one member rule for every type*/
 member_decl: TOK_IDENT type_specifier TOK_SEMICOLON {
+				$$ = ast_member_decl($1, $2);
 			}
 			;
 
