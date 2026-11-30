@@ -2,11 +2,13 @@
 #define URSL_AST_H
 
 #include "types.h"
+#include <stddef.h>
 
 /*for now this is our ast.h*/
 enum ast_type_t
 {
-    DECL, /*what we need most for our current goal*/
+    STRUCT_DECL,/*what we need most for our current goal*/
+    MEMBER_DECL,
     EXPR,
     STMT,
 };
@@ -22,14 +24,23 @@ struct ast_node_t
             } struct_decl;
             struct {
                 char *name; /*member decl*/
-                enum type_kind_t data_type; /*but what if
-                it is a non-primitive type, like another 
-                struct object/instance?*/
-                /*ohh, TY_NAMED handles that*/
+                struct type_ref_t data_type;
             } member_decl;
         } decl;
 	} variant;
+    /*dynamic array of nodes*/
     struct ast_node_t **children;
+    size_t child_count;
+    size_t child_capacity;
 };
+
+/*global child adder*/
+void add_child(struct ast_node_t *, struct ast_node_t *);
+
+struct ast_node_t;
+/*create a new struct decl with the name and a pointer to the head of the 
+ * member list*/
+struct ast_node_t *ast_member_decl(const char *, struct type_ref_t);
+struct ast_node_t *ast_struct_decl(const char *);
 
 #endif
