@@ -14,13 +14,13 @@
 %%
 
 "u64" { yylval.kind = TY_U64; return TOK_PRIM_TYPE; }
-"i64" { yylval.kind = TY_I64; return TOK_PRIM_TYPE; }
+"s64" { yylval.kind = TY_I64; return TOK_PRIM_TYPE; }
 "u32" { yylval.kind = TY_U32; return TOK_PRIM_TYPE; }
-"i32" { yylval.kind = TY_I32; return TOK_PRIM_TYPE; }
+"s32" { yylval.kind = TY_I32; return TOK_PRIM_TYPE; }
 "u16" { yylval.kind = TY_U16; return TOK_PRIM_TYPE; }
-"i16" { yylval.kind = TY_I16; return TOK_PRIM_TYPE; }
+"s16" { yylval.kind = TY_I16; return TOK_PRIM_TYPE; }
 "u8"  { yylval.kind = TY_U8;  return TOK_PRIM_TYPE; }
-"i8"  { yylval.kind = TY_I8;  return TOK_PRIM_TYPE; }
+"s8"  { yylval.kind = TY_I8;  return TOK_PRIM_TYPE; }
 "vd"  { yylval.kind = TY_VOID; return TOK_PRIM_TYPE; }
 
 "%struc" {
